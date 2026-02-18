@@ -18,8 +18,6 @@ typedef std::complex<double> cint_complex;
 typedef double _Complex cint_complex;
 #endif
 
-
-
 #cmakedefine I8
 #ifdef I8
 #include <stdint.h>
