@@ -7,12 +7,19 @@
 #define CINT_VERSION            "@cint_VERSION@"
 #define CINT_SOVERSION          @cint_SOVERSION@
 
-#ifdef _MSC_VER
+#if defined(__cplusplus)
+#include <complex>
+typedef std::complex<double> cint_complex;
+#elif defined(_MSC_VER) && !defined(__clang__)
 #include <complex.h>
 typedef _Dcomplex cint_complex;
 #else
 #include <complex.h>
-typedef double complex cint_complex;
+typedef double _Complex cint_complex;
+#endif
+
+#if defined(_MSC_VER) && defined(__clang__)
+#define _Cbuild(r, i) __builtin_complex((double)(r), (double)(i))
 #endif
 
 #cmakedefine I8
