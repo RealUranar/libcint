@@ -407,10 +407,21 @@ void CINTstg_roots(int nroots, double ta, double ua, double* rr, double* ww)
   const double* x = DATA_X + (nroots-1)*nroots/2 * 19600;
   const double* w = DATA_W + (nroots-1)*nroots/2 * 19600;
   double u, uu, t, tt;
+    size_t buflen;
   int k, iu, it;
   int offset;
-  double im [14*nroots];
-  double imc[14*nroots];
+    double *im;
+    double *imc;
+
+    buflen = (size_t)14 * (size_t)nroots;
+    im = (double *)malloc(sizeof(double) * buflen);
+    imc = (double *)malloc(sizeof(double) * buflen);
+    if (im == NULL || imc == NULL) {
+          fprintf(stderr, "failed to allocate work buffers in CINTstg_roots\n");
+          free(im);
+          free(imc);
+          exit(1);
+      }
 
   t = ta;
   if (t > 19682.99) t = 19682.99;
@@ -442,6 +453,8 @@ void CINTstg_roots(int nroots, double ta, double ua, double* rr, double* ww)
   _clenshaw_dc(im, w+offset, uu, nroots);
   _matmul_14_14(imc, im, nroots);
   _clenshaw_d1(ww, imc, tt, nroots);
+    free(im);
+    free(imc);
   uu = 1./sqrt(ua);
   for (k = 0; k < nroots; k++) {
       ww[k] *= uu;
